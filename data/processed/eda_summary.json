@@ -1,0 +1,575 @@
+{
+  "citation": {
+    "title": "Condition Monitoring of Hydraulic Systems",
+    "source": "UCI Machine Learning Repository / ZeMA gGmbH, Saarbr\u00fccken, Germany (2018)",
+    "creators": "Nikolai Helwig, Eliseo Pignanelli, Andreas Sch\u00fctze",
+    "reference": "Proc. IEEE I2MTC 2015, paper PPS1-39, doi:10.1109/I2MTC.2015.7151267",
+    "scope_note": "This dataset provides cycle-wise current component condition states across 2,205 recorded 60-second load cycles on a hydraulic test rig. It does NOT contain live IoT telemetry, real wall-clock timestamps, future breakdown dates, Remaining Useful Life (RUL) labels, or maintenance work-order history."
+  },
+  "raw_data_dir": "C:\\Users\\ELCOT\\Desktop\\condition+monitoring+of+hydraulic+systems",
+  "raw_data_dir_note": "project_root_fallback (data/raw/ not found; existing root files read in place without moving/duplicating)",
+  "n_cycles": 2205,
+  "cycle_duration_sec": 60,
+  "n_raw_attributes_per_cycle": 43680,
+  "n_physical_sensors": 14,
+  "n_virtual_sensors": 3,
+  "physical_sensors": [
+    "PS1",
+    "PS2",
+    "PS3",
+    "PS4",
+    "PS5",
+    "PS6",
+    "EPS1",
+    "FS1",
+    "FS2",
+    "TS1",
+    "TS2",
+    "TS3",
+    "TS4",
+    "VS1"
+  ],
+  "virtual_sensors": [
+    "CE",
+    "CP",
+    "SE"
+  ],
+  "n_missing_values": 0,
+  "n_infinite_values": 0,
+  "n_exact_duplicate_physical_mean_rows": 0,
+  "unique_4_component_states": 144,
+  "n_contiguous_blocks": 194,
+  "block_size_min": 1,
+  "block_size_median": 10.0,
+  "block_size_max": 210,
+  "state_transitions": {
+    "cooler": 2,
+    "valve": 144,
+    "pump": 36,
+    "accumulator": 11
+  },
+  "contiguous_blocks_per_class": {
+    "cooler": {
+      "3": 1,
+      "20": 1,
+      "100": 1
+    },
+    "valve": {
+      "73": 36,
+      "80": 36,
+      "90": 36,
+      "100": 37
+    },
+    "pump": {
+      "0": 13,
+      "1": 12,
+      "2": 12
+    },
+    "accumulator": {
+      "90": 3,
+      "100": 3,
+      "115": 3,
+      "130": 3
+    }
+  },
+  "class_distributions": {
+    "cooler": {
+      "3": 732,
+      "20": 732,
+      "100": 741
+    },
+    "valve": {
+      "73": 360,
+      "80": 360,
+      "90": 360,
+      "100": 1125
+    },
+    "pump": {
+      "0": 1221,
+      "1": 492,
+      "2": 492
+    },
+    "accumulator": {
+      "90": 808,
+      "100": 399,
+      "115": 399,
+      "130": 599
+    }
+  },
+  "stable_flag_distribution": {
+    "0": 1449,
+    "1": 756
+  },
+  "stable_flag_crosstabs": {
+    "cooler": {
+      "3": {
+        "0": 480,
+        "1": 252
+      },
+      "20": {
+        "0": 480,
+        "1": 252
+      },
+      "100": {
+        "0": 489,
+        "1": 252
+      }
+    },
+    "valve": {
+      "73": {
+        "0": 360,
+        "1": 0
+      },
+      "80": {
+        "0": 360,
+        "1": 0
+      },
+      "90": {
+        "0": 360,
+        "1": 0
+      },
+      "100": {
+        "0": 369,
+        "1": 756
+      }
+    },
+    "pump": {
+      "0": {
+        "0": 489,
+        "1": 732
+      },
+      "1": {
+        "0": 480,
+        "1": 12
+      },
+      "2": {
+        "0": 480,
+        "1": 12
+      }
+    },
+    "accumulator": {
+      "90": {
+        "0": 369,
+        "1": 439
+      },
+      "100": {
+        "0": 360,
+        "1": 39
+      },
+      "115": {
+        "0": 360,
+        "1": 39
+      },
+      "130": {
+        "0": 360,
+        "1": 239
+      }
+    }
+  },
+  "inactive_channels_audit": {
+    "PS4": {
+      "zero_mean_cycles": 1239,
+      "constant_cycles": 1238,
+      "fraction_zero_mean": 0.5619
+    }
+  },
+  "sensor_stats": {
+    "PS1": {
+      "label": "Pressure 1",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 133.13,
+      "global_max": 191.92,
+      "global_mean": 160.4853,
+      "cycle_mean_p05": 156.3409,
+      "cycle_mean_p50": 158.9609,
+      "cycle_mean_p95": 172.8817,
+      "cycle_mean_std": 4.6984,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "PS2": {
+      "label": "Pressure 2",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 0.0,
+      "global_max": 167.77,
+      "global_mean": 109.3799,
+      "cycle_mean_p05": 105.3698,
+      "cycle_mean_p50": 107.7302,
+      "cycle_mean_p95": 122.9272,
+      "cycle_mean_std": 4.9855,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "PS3": {
+      "label": "Pressure 3",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 0.0,
+      "global_max": 18.828,
+      "global_mean": 1.7532,
+      "cycle_mean_p05": 1.1019,
+      "cycle_mean_p50": 1.7796,
+      "cycle_mean_p95": 2.0049,
+      "cycle_mean_std": 0.2518,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "PS4": {
+      "label": "Pressure 4",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 0.0,
+      "global_max": 10.266,
+      "global_mean": 2.6003,
+      "cycle_mean_p05": 0.0,
+      "cycle_mean_p50": 0.0,
+      "cycle_mean_p95": 10.1442,
+      "cycle_mean_std": 4.2784,
+      "zero_mean_cycles": 1239,
+      "constant_cycles": 1238
+    },
+    "PS5": {
+      "label": "Pressure 5",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 8.318,
+      "global_max": 10.041,
+      "global_mean": 9.1633,
+      "cycle_mean_p05": 8.4024,
+      "cycle_mean_p50": 9.1158,
+      "cycle_mean_p95": 9.9573,
+      "cycle_mean_std": 0.5762,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "PS6": {
+      "label": "Pressure 6",
+      "quantity": "Pressure",
+      "unit": "bar",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "pressure",
+      "type": "physical",
+      "global_min": 8.268,
+      "global_max": 9.91,
+      "global_mean": 9.0794,
+      "cycle_mean_p05": 8.3563,
+      "cycle_mean_p50": 9.0315,
+      "cycle_mean_p95": 9.8376,
+      "cycle_mean_std": 0.5495,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "EPS1": {
+      "label": "Motor Power",
+      "quantity": "Motor power",
+      "unit": "W",
+      "hz": 100,
+      "samples_per_cycle": 6000,
+      "group": "motor_power",
+      "type": "physical",
+      "global_min": 2097.8,
+      "global_max": 2995.2,
+      "global_mean": 2495.5092,
+      "cycle_mean_p05": 2387.1157,
+      "cycle_mean_p50": 2480.9266,
+      "cycle_mean_p95": 2621.6966,
+      "cycle_mean_std": 73.8199,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "FS1": {
+      "label": "Volume Flow 1",
+      "quantity": "Volume flow",
+      "unit": "l/min",
+      "hz": 10,
+      "samples_per_cycle": 600,
+      "group": "flow",
+      "type": "physical",
+      "global_min": 0.0,
+      "global_max": 20.479,
+      "global_mean": 6.1985,
+      "cycle_mean_p05": 3.2869,
+      "cycle_mean_p50": 6.5767,
+      "cycle_mean_p95": 6.6964,
+      "cycle_mean_std": 1.0326,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "FS2": {
+      "label": "Volume Flow 2",
+      "quantity": "Volume flow",
+      "unit": "l/min",
+      "hz": 10,
+      "samples_per_cycle": 600,
+      "group": "flow",
+      "type": "physical",
+      "global_min": 8.764,
+      "global_max": 10.453,
+      "global_mean": 9.6495,
+      "cycle_mean_p05": 8.9132,
+      "cycle_mean_p50": 9.6923,
+      "cycle_mean_p95": 10.1911,
+      "cycle_mean_std": 0.4491,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "TS1": {
+      "label": "Temperature 1",
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "temperature",
+      "type": "physical",
+      "global_min": 34.984,
+      "global_max": 58.207,
+      "global_mean": 45.4246,
+      "cycle_mean_p05": 35.4651,
+      "cycle_mean_p50": 44.8366,
+      "cycle_mean_p95": 57.1633,
+      "cycle_mean_std": 7.9901,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "TS2": {
+      "label": "Temperature 2",
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "temperature",
+      "type": "physical",
+      "global_min": 40.707,
+      "global_max": 62.176,
+      "global_mean": 50.366,
+      "cycle_mean_p05": 41.0809,
+      "cycle_mean_p50": 49.7806,
+      "cycle_mean_p95": 61.0148,
+      "cycle_mean_std": 7.3946,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "TS3": {
+      "label": "Temperature 3",
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "temperature",
+      "type": "physical",
+      "global_min": 38.145,
+      "global_max": 59.539,
+      "global_mean": 47.6621,
+      "cycle_mean_p05": 38.4021,
+      "cycle_mean_p50": 47.0703,
+      "cycle_mean_p95": 58.755,
+      "cycle_mean_std": 7.4502,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "TS4": {
+      "label": "Temperature 4",
+      "quantity": "Temperature",
+      "unit": "\u00b0C",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "temperature",
+      "type": "physical",
+      "global_min": 30.355,
+      "global_max": 53.145,
+      "global_mean": 40.7357,
+      "cycle_mean_p05": 30.5557,
+      "cycle_mean_p50": 40.429,
+      "cycle_mean_p95": 52.5595,
+      "cycle_mean_std": 8.106,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "VS1": {
+      "label": "Vibration",
+      "quantity": "Vibration",
+      "unit": "mm/s",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "vibration",
+      "type": "physical",
+      "global_min": 0.483,
+      "global_max": 2.546,
+      "global_mean": 0.6133,
+      "cycle_mean_p05": 0.5396,
+      "cycle_mean_p50": 0.6102,
+      "cycle_mean_p95": 0.732,
+      "cycle_mean_std": 0.0602,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "CE": {
+      "label": "Cooling Efficiency (Virtual)",
+      "quantity": "Cooling efficiency",
+      "unit": "%",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "virtual",
+      "type": "virtual",
+      "global_min": 17.042,
+      "global_max": 48.777,
+      "global_mean": 31.2991,
+      "cycle_mean_p05": 18.8167,
+      "cycle_mean_p50": 27.3925,
+      "cycle_mean_p95": 47.3424,
+      "cycle_mean_std": 11.5727,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "CP": {
+      "label": "Cooling Power (Virtual)",
+      "quantity": "Cooling power",
+      "unit": "kW",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "virtual",
+      "type": "virtual",
+      "global_min": 1.016,
+      "global_max": 2.909,
+      "global_mean": 1.8084,
+      "cycle_mean_p05": 1.4743,
+      "cycle_mean_p50": 1.7397,
+      "cycle_mean_p95": 2.1718,
+      "cycle_mean_std": 0.2782,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    },
+    "SE": {
+      "label": "Efficiency Factor (Virtual)",
+      "quantity": "Efficiency factor",
+      "unit": "%",
+      "hz": 1,
+      "samples_per_cycle": 60,
+      "group": "virtual",
+      "type": "virtual",
+      "global_min": 0.0,
+      "global_max": 100.6,
+      "global_mean": 55.2879,
+      "cycle_mean_p05": 30.3085,
+      "cycle_mean_p50": 58.7582,
+      "cycle_mean_p95": 60.3903,
+      "cycle_mean_std": 8.9582,
+      "zero_mean_cycles": 0,
+      "constant_cycles": 0
+    }
+  },
+  "raw_files_audit": {
+    "PS1": {
+      "exists": true,
+      "size_bytes": 91391892,
+      "type": "physical"
+    },
+    "PS2": {
+      "exists": true,
+      "size_bytes": 82373611,
+      "type": "physical"
+    },
+    "PS3": {
+      "exists": true,
+      "size_bytes": 69916801,
+      "type": "physical"
+    },
+    "PS4": {
+      "exists": true,
+      "size_bytes": 46698180,
+      "type": "physical"
+    },
+    "PS5": {
+      "exists": true,
+      "size_bytes": 77776429,
+      "type": "physical"
+    },
+    "PS6": {
+      "exists": true,
+      "size_bytes": 77875407,
+      "type": "physical"
+    },
+    "EPS1": {
+      "exists": true,
+      "size_bytes": 87411594,
+      "type": "physical"
+    },
+    "FS1": {
+      "exists": true,
+      "size_bytes": 7581926,
+      "type": "physical"
+    },
+    "FS2": {
+      "exists": true,
+      "size_bytes": 8271923,
+      "type": "physical"
+    },
+    "TS1": {
+      "exists": true,
+      "size_bytes": 904586,
+      "type": "physical"
+    },
+    "TS2": {
+      "exists": true,
+      "size_bytes": 910594,
+      "type": "physical"
+    },
+    "TS3": {
+      "exists": true,
+      "size_bytes": 908805,
+      "type": "physical"
+    },
+    "TS4": {
+      "exists": true,
+      "size_bytes": 910127,
+      "type": "physical"
+    },
+    "VS1": {
+      "exists": true,
+      "size_bytes": 778499,
+      "type": "physical"
+    },
+    "CE": {
+      "exists": true,
+      "size_bytes": 911516,
+      "type": "virtual"
+    },
+    "CP": {
+      "exists": true,
+      "size_bytes": 779343,
+      "type": "virtual"
+    },
+    "SE": {
+      "exists": true,
+      "size_bytes": 824838,
+      "type": "virtual"
+    },
+    "profile": {
+      "exists": true,
+      "size_bytes": 31196
+    }
+  }
+}

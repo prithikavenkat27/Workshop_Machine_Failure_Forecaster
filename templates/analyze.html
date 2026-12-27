@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Analyze & Batch CSV — Workshop Machine Failure Forecaster{% endblock %}
+
+{% block content %}
+<div class="section-heading" style="margin-top:4px;">
+  <h2>Diagnostic Inference &amp; Batch Validation</h2>
+  <span class="badge badge-prediction">Uses Real Trained &amp; Calibrated Models</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-whatif">Manual What-If Adjustment</button>
+  <button class="tab-btn" data-tab="tab-csv">Batch CSV Upload</button>
+  <button class="tab-btn" data-tab="tab-test">Browse Held-Out Test Cycles</button>
+</div>
+
+<!-- Tab 1: Manual What-If -->
+<div class="tab-panel active" id="tab-whatif">
+  <div class="notice notice-warn" style="margin-top:0;margin-bottom:14px;">
+    <strong>USER-ENTERED INPUT NOTICE:</strong>
+    This tool starts from an actual recorded UCI baseline cycle so all 168 physical (or 204 physical+virtual) features remain realistic,
+    and lets you adjust sensor mean values to explore how the calibrated model responds.
+    Any adjusted submission is labeled <strong>USER-ENTERED WHAT-IF INPUT — NOT A MEASURED READING</strong>.
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Input Configuration</h3>
+          <p class="card-subtitle">Load a real recorded baseline cycle, then optionally adjust means</p>
+        </div>
+        <span class="badge badge-user-input">What-If Input</span>
+      </div>
+      <div class="control-group" style="margin-bottom:12px;">
+        <label style="font-size:12px;font-weight:600;">Model Set:
+          <select id="wiFeatureSet">
+            {% for key, meta in feature_sets.items() %}
+              <option value="{{ key }}" {% if key == default_feature_set %}selected{% endif %}>
+                {{ meta.label }} ({{ meta.n_features }} features)
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        <label style="font-size:12px;font-weight:600;">Base Cycle #:
+          <input type="number" id="wiBaseCycle" min="0" max="{{ n_cycles - 1 }}" value="0" style="width:76px;">
+        </label>
+        <button class="btn" id="btnLoadBase">Load Cycle Means</button>
+      </div>
+      <div class="sensor-grid" id="wiFields" style="grid-template-columns:repeat(auto-fill,minmax(145px,1fr));"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-primary" id="btnRunWhatIf">Run Calibrated Prediction</button>
+        <span id="wiStatus" style="font-size:12px;color:#475569;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Prediction Output &amp; Evidence</h3>
+          <p class="card-subtitle">Calibrated probabilities &amp; rule-based recommendations</p>
+        </div>
+        <span class="badge badge-prediction">Model Output</span>
+      </div>
+      <div id="wiResult">
+        <p style="color:#64748b;font-size:13px;">Load a base cycle and click <strong>Run Calibrated Prediction</strong> to inspect outputs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 2: CSV Upload -->
+<div class="tab-panel" id="tab-csv">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Batch CSV Prediction (Up to 500 Rows)</h3>
+        <p class="card-subtitle">Upload a CSV matching the engineered feature schema (e.g., exported rows from <code>data/processed/features.csv</code>)</p>
+      </div>
+      <span class="badge badge-prediction">Batch Inference</span>
+    </div>
+    <div class="control-group" style="margin-bottom:12px;">
+      <select id="csvFeatureSet">
+        {% for key, meta in feature_sets.items() %}
+          <option value="{{ key }}" {% if key == default_feature_set %}selected{% endif %}>
+            {{ meta.label }} ({{ meta.n_features }} cols)
+          </option>
+        {% endfor %}
+      </select>
+      <input type="file" id="csvFile" accept=".csv">
+      <button class="btn btn-primary" id="btnRunCsv">Run Batch Prediction</button>
+    </div>
+    <div id="csvOutput"></div>
+  </div>
+</div>
+
+<!-- Tab 3: Browse Held-Out Test Cycles -->
+<div class="tab-panel" id="tab-test">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Real Held-Out Test Cycles (Unseen Across All 4 Component Models)</h3>
+        <p class="card-subtitle">Click any cycle to open it in the Monitoring Dashboard replay view</p>
+      </div>
+      <span class="badge badge-validation">Held-Out Test Only</span>
+    </div>
+    <div class="control-group" style="margin-bottom:10px;">
+      <label style="font-size:12px;font-weight:600;">Split:
+        <select id="testSplitFilter">
+          <option value="test_any">Held-Out in Any Model (n=1,286)</option>
+          <option value="test_all">Unseen by ALL 4 Models (n=3)</option>
+          <option value="test_valve">Valve Test Split (n=441)</option>
+          <option value="test_accumulator">Accumulator Test Split (n=441)</option>
+          <option value="test_cooler">Cooler Test Split (n=441)</option>
+          <option value="test_pump">Pump Test Split (n=441)</option>
+        </select>
+      </label>
+      <label style="font-size:12px;font-weight:600;">Condition:
+        <select id="testCondFilter">
+          <option value="all">All</option>
+          <option value="optimal">All Optimal</option>
+          <option value="degraded">Any Degraded</option>
+        </select>
+      </label>
+      <label style="font-size:12px;font-weight:600;">Stability:
+        <select id="testStableFilter">
+          <option value="all">All</option>
+          <option value="0">Stable (0)</option>
+          <option value="1">Unstable (1)</option>
+        </select>
+      </label>
+      <button class="btn" id="btnRefreshTest">Filter</button>
+    </div>
+    <div class="table-wrap" id="testTableWrap">Loading...</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PHYSICAL_SENSORS = {{ physical_sensors | tojson }};
+const SENSOR_META = {{ sensor_meta | tojson }};
+
+// Tab switching
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+    if (btn.getAttribute("data-tab") === "tab-test") loadTestCycles();
+  });
+});
+
+async function loadBaseCycleMeans() {
+  const cid = parseInt(document.getElementById("wiBaseCycle").value, 10) || 0;
+  const res = await fetch(`/api/cycle/${cid}`);
+  if (!res.ok) {
+    document.getElementById("wiStatus").textContent = `Cycle #${cid} not found.`;
+    return;
+  }
+  const data = await res.json();
+  const wrap = document.getElementById("wiFields");
+  wrap.innerHTML = PHYSICAL_SENSORS.map((s) => {
+    const info = data.measured.sensors[s];
+    return `
+      <label style="display:flex;flex-direction:column;gap:2px;font-size:11.5px;font-weight:600;color:#334155;">
+        <span>${s}_mean (${info.unit})</span>
+        <input type="number" step="any" data-sensor="${s}_mean" value="${info.mean}">
+      </label>`;
+  }).join("");
+  document.getElementById("wiStatus").textContent = `Loaded real base means from Cycle #${cid}.`;
+}
+
+document.getElementById("btnLoadBase").addEventListener("click", loadBaseCycleMeans);
+
+document.getElementById("btnRunWhatIf").addEventListener("click", async () => {
+  const cid = parseInt(document.getElementById("wiBaseCycle").value, 10) || 0;
+  const fsKey = document.getElementById("wiFeatureSet").value;
+  const overrides = {};
+  document.querySelectorAll("#wiFields input[data-sensor]").forEach((inp) => {
+    overrides[inp.getAttribute("data-sensor")] = parseFloat(inp.value);
+  });
+  const res = await fetch("/api/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ base_cycle_id: cid, feature_set: fsKey, features: overrides }),
+  });
+  const data = await res.json();
+  const out = document.getElementById("wiResult");
+  if (!res.ok) {
+    out.innerHTML = `<div class="notice notice-danger">${data.error}</div>`;
+    return;
+  }
+  const cards = Object.values(data.predictions).map((p) => `
+    <div style="border:1px solid #e2e8f0;border-radius:6px;padding:10px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${p.name}</strong>
+        <span class="badge badge-${p.severity}">${p.severity}</span>
+      </div>
+      <div style="font-size:13.5px;font-weight:700;margin:3px 0;">${p.predicted_label}</div>
+      <div style="font-size:11.5px;color:#475569;">
+        Calibrated confidence: <b>${(p.confidence * 100).toFixed(1)}%</b> &middot;
+        Model: ${p.model_name} &middot; Test Brier: ${p.test_brier_score}
+      </div>
+    </div>
+  `).join("");
+  const alerts = data.alerts.length
+    ? data.alerts.map((a) => `<div class="notice ${a.severity==='critical'?'notice-danger':'notice-warn'}" style="margin-top:6px;"><b>${a.component}:</b> ${a.title} — ${a.recommendation}</div>`).join("")
+    : `<div class="notice notice-ok">No degradation alerts triggered for these inputs.</div>`;
+  out.innerHTML = `<div class="notice notice-warn" style="margin-top:0;margin-bottom:10px;">${data.input_notice}</div>${cards}${alerts}`;
+});
+
+document.getElementById("btnRunCsv").addEventListener("click", async () => {
+  const fileInp = document.getElementById("csvFile");
+  const out = document.getElementById("csvOutput");
+  if (!fileInp.files.length) {
+    out.innerHTML = `<div class="notice notice-warn">Please select a CSV file first.</div>`;
+    return;
+  }
+  const fd = new FormData();
+  fd.append("file", fileInp.files[0]);
+  fd.append("feature_set", document.getElementById("csvFeatureSet").value);
+  out.innerHTML = `<p style="color:#475569;font-size:12.5px;">Running predictions...</p>`;
+  const res = await fetch("/api/predict_csv", { method: "POST", body: fd });
+  const data = await res.json();
+  if (!res.ok) {
+    const miss = data.missing_sample ? `<br>Missing sample: <code>${data.missing_sample.join(", ")}</code>` : "";
+    out.innerHTML = `<div class="notice notice-danger">${data.error}${miss}</div>`;
+    return;
+  }
+  const rows = data.results.map((r) => `
+    <tr>
+      <td>${r.row_id}</td>
+      <td><span class="badge badge-${r.overall_status}">${r.overall_status}</span></td>
+      <td>${r.cooler.class}% (${(r.cooler.confidence*100).toFixed(1)}%)</td>
+      <td>${r.valve.class}% (${(r.valve.confidence*100).toFixed(1)}%)</td>
+      <td>${r.pump.class} (${(r.pump.confidence*100).toFixed(1)}%)</td>
+      <td>${r.accumulator.class} bar (${(r.accumulator.confidence*100).toFixed(1)}%)</td>
+      <td>${r.alert_count}</td>
+    </tr>
+  `).join("");
+  out.innerHTML = `
+    <div class="notice notice-ok" style="margin-bottom:10px;">
+      Processed <b>${data.row_count}</b> rows (${data.feature_set}) &mdash;
+      Optimal: <b>${data.severity_counts.optimal}</b>,
+      Warning: <b>${data.severity_counts.warning}</b>,
+      Critical: <b>${data.severity_counts.critical}</b>.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Row / Cycle</th><th>Overall</th><th>Cooler</th><th>Valve</th><th>Pump</th><th>Accumulator</th><th>Alerts</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+});
+
+async function loadTestCycles() {
+  const split = document.getElementById("testSplitFilter").value;
+  const cond = document.getElementById("testCondFilter").value;
+  const st = document.getElementById("testStableFilter").value;
+  const res = await fetch(`/api/cycles?split=${encodeURIComponent(split)}&condition=${cond}&stable=${st}&limit=40`);
+  const data = await res.json();
+  const rows = data.cycles.map((c) => `
+    <tr>
+      <td><a href="/?cycle=${c.cycle_id}"><strong>#${c.cycle_id}</strong></a></td>
+      <td>${c.stable_flag === 0 ? '<span class="badge badge-optimal">Stable</span>' : '<span class="badge badge-validation">Unstable</span>'}</td>
+      <td>${c.ps4_inactive ? '<span class="badge badge-warning">Zero</span>' : 'Active'}</td>
+      <td>${c.ground_truth.cooler}%</td>
+      <td>${c.ground_truth.valve}%</td>
+      <td>${c.ground_truth.pump}</td>
+      <td>${c.ground_truth.accumulator} bar</td>
+      <td>${c.summary.TS1_mean} °C</td>
+      <td>${c.summary.VS1_mean} mm/s</td>
+      <td>${c.summary.PS1_mean} bar</td>
+      <td>${c.summary.FS1_mean} l/min</td>
+    </tr>
+  `).join("");
+  document.getElementById("testTableWrap").innerHTML = `
+    <p style="font-size:12px;color:#475569;margin-top:0;">Showing ${data.cycles.length} of <b>${data.total}</b> matching cycles (${split}).</p>
+    <table>
+      <thead><tr><th>Cycle</th><th>Stability</th><th>PS4</th><th>Cooler*</th><th>Valve*</th><th>Pump*</th><th>Accum.*</th><th>TS1</th><th>VS1</th><th>PS1</th><th>FS1</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p style="font-size:11px;color:#64748b;margin-bottom:0;">* Recorded profile.txt validation labels.</p>`;
+}
+
+document.getElementById("btnRefreshTest").addEventListener("click", loadTestCycles);
+loadBaseCycleMeans();
+</script>
+{% endblock %}

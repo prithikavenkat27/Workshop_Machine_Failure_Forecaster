@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Model Performance & EDA — Workshop Machine Failure Forecaster{% endblock %}
+
+{% block content %}
+<div class="section-heading" style="margin-top:4px;">
+  <h2>Verified Model Performance &amp; Validation Report</h2>
+  <span class="badge badge-validation">Computed Strictly on Held-Out Test Splits</span>
+</div>
+
+<div class="notice notice-info" style="margin-top:0;margin-bottom:14px;">
+  <strong>Methodology:</strong> {{ evaluation.split_method }}
+  Excluded non-sensor columns: <code>{{ evaluation.excluded_columns | join(", ") }}</code>.
+  Random seed: <code>{{ evaluation.random_state }}</code>.
+  Raw dataset read from: <code>{{ eda.raw_data_dir }}</code> ({{ eda.raw_data_dir_note }}).
+</div>
+
+<!-- 1. Physical (14) vs Physical + Virtual (17) Comparison -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">14 Physical Sensors (Default Deployed) vs. 17 Sensors (+ Virtual CE, CP, SE)</h3>
+      <p class="card-subtitle">Real held-out test metrics from calibrated models trained on identical splits</p>
+    </div>
+    <span class="badge badge-physical">Feature Set Audit</span>
+  </div>
+  <div class="table-wrap" style="margin-bottom:14px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>14-Phys Model</th>
+          <th>14-Phys Acc</th>
+          <th>14-Phys Macro F1</th>
+          <th>14-Phys Brier (Cal / Uncal)</th>
+          <th>17-All Model</th>
+          <th>17-All Acc</th>
+          <th>17-All Macro F1</th>
+          <th>17-All Brier (Cal)</th>
+          <th>Δ Macro F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in target_order %}
+          {% set p = evaluation.feature_sets.physical_14.targets[t] %}
+          {% set a = evaluation.feature_sets.all_17.targets[t] %}
+          {% set delta = a.test_metrics_calibrated.macro_f1 - p.test_metrics_calibrated.macro_f1 %}
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.selected_model }}</td>
+            <td>{{ "%.4f" | format(p.test_metrics_calibrated.accuracy) }}</td>
+            <td><strong>{{ "%.4f" | format(p.test_metrics_calibrated.macro_f1) }}</strong></td>
+            <td>{{ "%.4f" | format(p.test_metrics_calibrated.brier_score) }} / {{ "%.4f" | format(p.test_metrics_uncalibrated.brier_score) }}</td>
+            <td>{{ a.selected_model }}</td>
+            <td>{{ "%.4f" | format(a.test_metrics_calibrated.accuracy) }}</td>
+            <td><strong>{{ "%.4f" | format(a.test_metrics_calibrated.macro_f1) }}</strong></td>
+            <td>{{ "%.4f" | format(a.test_metrics_calibrated.brier_score) }}</td>
+            <td>{{ "%+.4f" | format(delta) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <img class="plot-img" src="{{ url_for('static', filename='images/eval/physical_vs_all17_comparison.png') }}" alt="14 Physical vs 17 All Sensors Comparison">
+</div>
+
+<!-- 2. Detailed Per-Component Deployed Model Cards (14 Physical) -->
+<div class="section-heading">
+  <h2>Deployed 14-Physical-Sensor Models — Calibration, Stable-Only &amp; Block CV</h2>
+  <span class="badge badge-prediction">CalibratedClassifierCV (Sigmoid)</span>
+</div>
+<section class="grid-2">
+  {% for t in target_order %}
+    {% set info = evaluation.feature_sets.physical_14.targets[t] %}
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ info.name }}</h3>
+          <p class="card-subtitle">Selected: <strong>{{ info.selected_model }}</strong> &middot; Train n={{ info.n_train }}, Test n={{ info.n_test }}</p>
+        </div>
+        <span class="badge badge-optimal">{{ info.calibration_quality }}</span>
+      </div>
+      <div class="table-wrap" style="margin-bottom:10px;">
+        <table>
+          <thead><tr><th>Evaluation View</th><th>Accuracy</th><th>Macro F1</th><th>Brier / Log Loss</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Held-Out Test (Calibrated)</td>
+              <td>{{ "%.4f" | format(info.test_metrics_calibrated.accuracy) }}</td>
+              <td><strong>{{ "%.4f" | format(info.test_metrics_calibrated.macro_f1) }}</strong></td>
+              <td>{{ "%.4f" | format(info.test_metrics_calibrated.brier_score) }} / {{ "%.4f" | format(info.test_metrics_calibrated.log_loss) }}</td>
+            </tr>
+            <tr>
+              <td>Held-Out Test (Uncalibrated)</td>
+              <td>{{ "%.4f" | format(info.test_metrics_uncalibrated.accuracy) }}</td>
+              <td>{{ "%.4f" | format(info.test_metrics_uncalibrated.macro_f1) }}</td>
+              <td>{{ "%.4f" | format(info.test_metrics_uncalibrated.brier_score) }} / {{ "%.4f" | format(info.test_metrics_uncalibrated.log_loss) }}</td>
+            </tr>
+            {% if info.stable_only_test_metrics %}
+            <tr>
+              <td>Stable Cycles Only (n={{ info.stable_only_test_metrics.n_test_stable }})</td>
+              <td>{{ "%.4f" | format(info.stable_only_test_metrics.accuracy) }}</td>
+              <td>{{ "%.4f" | format(info.stable_only_test_metrics.macro_f1) }}</td>
+              <td>&mdash;</td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td>Group/Block CV ({{ info.group_cv_block_aware.valid_folds }} folds)</td>
+              <td>{{ "%.4f" | format(info.group_cv_block_aware.accuracy_mean) if info.group_cv_block_aware.accuracy_mean is not none else "N/A" }}</td>
+              <td>{{ "%.4f" | format(info.group_cv_block_aware.macro_f1_mean) if info.group_cv_block_aware.macro_f1_mean is not none else "N/A" }}</td>
+              <td>&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:11.5px;color:#475569;margin:0 0 8px;">{{ info.group_cv_block_aware.note }}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Candidate (Train 5-Fold CV)</th><th>CV Macro F1</th><th>CV Accuracy</th></tr></thead>
+          <tbody>
+            {% for mname, cv in info.candidate_cv_train_only.items() %}
+              <tr>
+                <td>{% if mname == info.selected_model %}<strong>{{ mname }} ✓</strong>{% else %}{{ mname }}{% endif %}</td>
+                <td>{{ "%.4f" | format(cv.cv_macro_f1_mean) }} &plusmn; {{ "%.4f" | format(cv.cv_macro_f1_std) }}</td>
+                <td>{{ "%.4f" | format(cv.cv_accuracy_mean) }} &plusmn; {{ "%.4f" | format(cv.cv_accuracy_std) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<!-- 3. Evaluation Plots -->
+<div class="section-heading">
+  <h2>Diagnostic Evaluation Charts (Generated by src/train.py)</h2>
+</div>
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Confusion Matrices (Held-Out Test)</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eval/confusion_matrices_physical.png') }}" alt="Confusion Matrices">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Calibration Reliability Diagrams</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eval/calibration_curves_physical.png') }}" alt="Calibration Curves">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Top 10 Driving Physical Features</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eval/feature_importance_physical.png') }}" alt="Feature Importances">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Leakage Audit: Stratified vs. Block-Aware CV</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eval/cv_comparison_stratified_vs_group.png') }}" alt="CV Comparison">
+  </div>
+</section>
+
+<!-- 4. Physical vs Virtual Sensor Documentation -->
+<div class="section-heading">
+  <h2>Physical vs. Virtual Sensor Reference</h2>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Sensor</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Rate</th><th>Samples / Cycle</th><th>Zero-Mean Cycles</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for s in physical_sensors + virtual_sensors %}
+          {% set sm = eda.sensor_stats[s] %}
+          <tr>
+            <td><strong>{{ s }}</strong></td>
+            <td>
+              {% if sm.type == 'physical' %}
+                <span class="badge badge-physical">Physical</span>
+              {% else %}
+                <span class="badge badge-virtual">Virtual</span>
+              {% endif %}
+            </td>
+            <td>{{ sm.quantity }}</td>
+            <td>{{ sm.unit }}</td>
+            <td>{{ sm.hz }} Hz</td>
+            <td>{{ sm.samples_per_cycle }}</td>
+            <td>{% if sm.zero_mean_cycles > 0 %}<strong style="color:#b91c1c;">{{ sm.zero_mean_cycles }}</strong>{% else %}0{% endif %}</td>
+            <td>{{ sensor_meta[s].desc }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 5. EDA Gallery -->
+<div class="section-heading">
+  <h2>Exploratory Data Analysis (Generated by src/eda.py)</h2>
+</div>
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Target Condition Distributions</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/target_distributions.png') }}" alt="Target Distributions">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">PS4 Inactive &amp; stable_flag Audit</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/ps4_and_stability.png') }}" alt="PS4 and Stability Audit">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Sensor Trends Across 2,205 Cycles</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/sensor_trends_timeline.png') }}" alt="Sensor Trends Timeline">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Sensor Distributions by Component State</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/fault_boxplots.png') }}" alt="Fault Boxplots">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Correlation Heatmap (Physical | Virtual)</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/correlation_heatmap.png') }}" alt="Correlation Heatmap">
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="margin-bottom:8px;">Real 60s Cycle Waveform Comparison</h3>
+    <img class="plot-img" src="{{ url_for('static', filename='images/eda/cycle_waveforms_comparison.png') }}" alt="Waveform Comparison">
+  </div>
+</section>
+{% endblock %}

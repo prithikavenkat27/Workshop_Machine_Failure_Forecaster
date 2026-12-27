@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Sensor Trends & Waveforms — Workshop Machine Failure Forecaster{% endblock %}
+
+{% block content %}
+<div class="section-heading" style="margin-top:4px;">
+  <h2>Recorded Multi-Cycle Sensor Trends</h2>
+  <span class="badge badge-measured">Measured UCI Dataset (Cycles 0–{{ n_cycles - 1 }})</span>
+</div>
+
+<section class="replay-bar" style="margin-bottom:14px;">
+  <div class="control-group">
+    <span style="font-size:12px;font-weight:600;color:#475569;">Preset Window:</span>
+    <button class="btn" data-range="0,2204">All (0–2204)</button>
+    <button class="btn" data-range="0,731">Cooler 3% (0–731)</button>
+    <button class="btn" data-range="732,1463">Cooler 20% (732–1463)</button>
+    <button class="btn" data-range="1464,2204">Cooler 100% (1464–2204)</button>
+  </div>
+  <div class="control-group">
+    <label style="font-size:12px;color:#475569;">Start <input type="number" id="trStart" min="0" max="{{ n_cycles - 1 }}" value="0" style="width:74px;"></label>
+    <label style="font-size:12px;color:#475569;">End <input type="number" id="trEnd" min="0" max="{{ n_cycles - 1 }}" value="{{ n_cycles - 1 }}" style="width:74px;"></label>
+    <button class="btn btn-primary" id="btnLoadTrends">Update Trends</button>
+  </div>
+</section>
+
+<div id="trendMeta" class="notice notice-info" style="margin-bottom:14px;margin-top:0;">
+  Loading recorded cycle trends...
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Temperature Trends (TS1–TS4)</h3>
+        <p class="card-subtitle">Cycle-mean °C; dashed verticals mark Cooler regime transitions</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trTemp"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Vibration Trend (VS1)</h3>
+        <p class="card-subtitle">Cycle-mean mm/s (1 Hz recorded sensor)</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trVib"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Primary Pressure Trends (PS1 &amp; PS2)</h3>
+        <p class="card-subtitle">Cycle-mean bar (primary working circuit)</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trPressMain"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Secondary Pressure &amp; PS4 Audit (PS4, PS5, PS6)</h3>
+        <p class="card-subtitle">Red shading indicates recorded PS4 zero/inactive cycles</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trPressSec"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Flow Monitoring (FS1 &amp; FS2)</h3>
+        <p class="card-subtitle">Cycle-mean volume flow (l/min)</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trFlow"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Motor Power Consumption (EPS1)</h3>
+        <p class="card-subtitle">Cycle-mean electrical motor power (W)</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="trPower"></canvas></div>
+  </div>
+</section>
+
+<div class="section-heading">
+  <h2>Virtual / Derived Indicators Across Cycles</h2>
+  <span class="badge badge-virtual">Virtual Sensors — Excluded from Default Models</span>
+</div>
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Cooling Efficiency (CE) &amp; System Efficiency (SE)</h3>
+        <p class="card-subtitle">Derived UCI indicators (%) — not direct hardware probes</p>
+      </div>
+      <span class="badge badge-virtual">Virtual</span>
+    </div>
+    <div class="chart-wrap"><canvas id="trVirtPct"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Cooling Power (CP)</h3>
+        <p class="card-subtitle">Derived UCI indicator (kW) — not a direct hardware probe</p>
+      </div>
+      <span class="badge badge-virtual">Virtual</span>
+    </div>
+    <div class="chart-wrap"><canvas id="trVirtCp"></canvas></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let lastTrends = null;
+
+function buildInactiveShading(cycleIds, flags) {
+  const ranges = [];
+  let start = null;
+  for (let i = 0; i < cycleIds.length; i++) {
+    if (flags[i] === 1 && start === null) start = cycleIds[i];
+    if (flags[i] === 0 && start !== null) {
+      ranges.push([start, cycleIds[i]]);
+      start = null;
+    }
+  }
+  if (start !== null) ranges.push([start, cycleIds[cycleIds.length - 1]]);
+  return ranges;
+}
+
+function renderAllTrends(data) {
+  lastTrends = data;
+  const x = data.cycle_ids;
+  const vt = data.cooler_transitions;
+  const ps4Shade = buildInactiveShading(x, data.ps4_inactive_flags);
+
+  document.getElementById("trendMeta").innerHTML =
+    `Displaying <strong>${data.point_count}</strong> real recorded cycle points ` +
+    `(Cycles <strong>${data.start_cycle}–${data.end_cycle}</strong>, stride = ${data.stride}, no synthetic smoothing). ` +
+    `PS4 inactive/zero cycles in displayed sample: <strong>${data.ps4_inactive_flags.reduce((a,b)=>a+b,0)}</strong>.`;
+
+  const common = { x, vLines: vt, xLabel: "Cycle #", xTooltipPrefix: "Cycle #" };
+
+  WMFCharts.drawLineChart(document.getElementById("trTemp"), {
+    ...common, yUnit: "°C",
+    series: [
+      { label: "TS1", y: data.series.TS1.mean, color: "#1d5fa7" },
+      { label: "TS2", y: data.series.TS2.mean, color: "#0f766e" },
+      { label: "TS3", y: data.series.TS3.mean, color: "#b45309" },
+      { label: "TS4", y: data.series.TS4.mean, color: "#b91c1c" },
+    ],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trVib"), {
+    ...common, yUnit: "mm/s",
+    series: [{ label: "VS1", y: data.series.VS1.mean, color: "#7c2d12" }],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trPressMain"), {
+    ...common, yUnit: "bar",
+    series: [
+      { label: "PS1", y: data.series.PS1.mean, color: "#14213d" },
+      { label: "PS2", y: data.series.PS2.mean, color: "#1d5fa7" },
+    ],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trPressSec"), {
+    ...common, yUnit: "bar", shadedRanges: ps4Shade,
+    series: [
+      { label: "PS5", y: data.series.PS5.mean, color: "#0f766e" },
+      { label: "PS6", y: data.series.PS6.mean, color: "#334155" },
+      { label: "PS4", y: data.series.PS4.mean, color: "#dc2626" },
+    ],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trFlow"), {
+    ...common, yUnit: "l/min",
+    series: [
+      { label: "FS1", y: data.series.FS1.mean, color: "#1d5fa7" },
+      { label: "FS2", y: data.series.FS2.mean, color: "#0f766e" },
+    ],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trPower"), {
+    ...common, yUnit: "W",
+    series: [{ label: "EPS1", y: data.series.EPS1.mean, color: "#1e293b" }],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trVirtPct"), {
+    ...common, yUnit: "%",
+    series: [
+      { label: "CE*", y: data.series.CE.mean, color: "#b45309" },
+      { label: "SE*", y: data.series.SE.mean, color: "#6d28d9" },
+    ],
+  });
+  WMFCharts.drawLineChart(document.getElementById("trVirtCp"), {
+    ...common, yUnit: "kW",
+    series: [{ label: "CP*", y: data.series.CP.mean, color: "#92400e" }],
+  });
+}
+
+async function loadTrends() {
+  const start = parseInt(document.getElementById("trStart").value, 10) || 0;
+  const end = parseInt(document.getElementById("trEnd").value, 10) || {{ n_cycles - 1 }};
+  const res = await fetch(`/api/trends?start=${start}&end=${end}&max_points=600`);
+  if (!res.ok) return;
+  const data = await res.json();
+  renderAllTrends(data);
+}
+
+document.querySelectorAll("[data-range]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const [s, e] = btn.getAttribute("data-range").split(",");
+    document.getElementById("trStart").value = s;
+    document.getElementById("trEnd").value = e;
+    loadTrends();
+  });
+});
+document.getElementById("btnLoadTrends").addEventListener("click", loadTrends);
+window.addEventListener("resize", () => { if (lastTrends) renderAllTrends(lastTrends); });
+loadTrends();
+</script>
+{% endblock %}

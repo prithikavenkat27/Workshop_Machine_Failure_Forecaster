@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Workshop Machine Failure Forecaster{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Persistent Data-Source Honesty Banner -->
+  <div class="mode-banner">
+    <div>
+      <span class="mode-dot"></span>
+      <strong>OFFLINE RECORDED REPLAY</strong> &mdash;
+      UCI Hydraulic Test Rig Dataset (ZeMA, 2018 &middot; {{ n_cycles }} recorded 60s cycles).
+      <strong>Not connected to live factory machines or IoT hardware.</strong>
+    </div>
+    <div>
+      Default Model: <strong>{{ default_feature_set_label }}</strong>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <a class="brand" href="{{ url_for('index') }}">
+      <div class="brand-mark">WMF</div>
+      <div>
+        <div class="brand-title">Workshop Machine Failure Forecaster</div>
+        <div class="brand-sub">Hydraulic Condition Assessment &middot; Predictive Maintenance</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="{{ url_for('index') }}" class="{% if active_page == 'dashboard' %}active{% endif %}">Monitoring Dashboard</a>
+      <a href="{{ url_for('trends') }}" class="{% if active_page == 'trends' %}active{% endif %}">Sensor Trends &amp; Waveforms</a>
+      <a href="{{ url_for('analyze') }}" class="{% if active_page == 'analyze' %}active{% endif %}">Analyze &amp; Batch CSV</a>
+      <a href="{{ url_for('performance') }}" class="{% if active_page == 'performance' %}active{% endif %}">Model Performance &amp; EDA</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>
+        <strong>Dataset:</strong> {{ citation.title }} &mdash; {{ citation.source }}.
+        {{ citation.reference }}.
+      </div>
+      <div>
+        <strong>Scope:</strong> Current cycle condition assessment only. No fabricated timestamps, maintenance logs, or future breakdown dates.
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

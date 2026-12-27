@@ -1,0 +1,1924 @@
+{
+  "generated_at_utc": "2026-12-27T11:35:09.357650+00:00",
+  "random_state": 42,
+  "test_size": 0.2,
+  "default_feature_set": "physical_14",
+  "excluded_columns": [
+    "cycle_id",
+    "block_id",
+    "stable_flag",
+    "ps4_inactive",
+    "cooler",
+    "valve",
+    "pump",
+    "accumulator"
+  ],
+  "split_method": "Stratified 80/20 hold-out per target, identical across both feature sets; scaling and calibration fitted strictly on training split.",
+  "splits": {
+    "cooler": {
+      "n_train": 1764,
+      "n_test": 441
+    },
+    "valve": {
+      "n_train": 1764,
+      "n_test": 441
+    },
+    "pump": {
+      "n_train": 1764,
+      "n_test": 441
+    },
+    "accumulator": {
+      "n_train": 1764,
+      "n_test": 441
+    }
+  },
+  "feature_sets": {
+    "physical_14": {
+      "label": "14 Physical Sensors (Default)",
+      "description": "Hardware-measurable sensors only: PS1-PS6, EPS1, FS1-FS2, TS1-TS4, VS1.",
+      "sensors": [
+        "PS1",
+        "PS2",
+        "PS3",
+        "PS4",
+        "PS5",
+        "PS6",
+        "EPS1",
+        "FS1",
+        "FS2",
+        "TS1",
+        "TS2",
+        "TS3",
+        "TS4",
+        "VS1"
+      ],
+      "n_sensors": 14,
+      "n_features": 168,
+      "targets": {
+        "cooler": {
+          "target": "cooler",
+          "name": "Cooler Condition",
+          "selected_model": "LogisticRegression",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            3,
+            20,
+            100
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9989,
+              "cv_macro_f1_std": 0.0014,
+              "cv_accuracy_mean": 0.9989,
+              "cv_accuracy_std": 0.0014
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9972,
+              "cv_macro_f1_std": 0.0031,
+              "cv_accuracy_mean": 0.9972,
+              "cv_accuracy_std": 0.0031
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9972,
+              "cv_macro_f1_std": 0.0031,
+              "cv_accuracy_mean": 0.9972,
+              "cv_accuracy_std": 0.0031
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "brier_score": 0.00048,
+            "log_loss": 0.01065
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "brier_score": 0.0,
+            "log_loss": 0.00055
+          },
+          "brier_improved_by_calibration": false,
+          "logloss_improved_by_calibration": false,
+          "reliability_bins": [
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 441,
+              "mean_confidence": 0.9895,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "3": {
+              "label": "Close to total failure (3%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 147
+            },
+            "20": {
+              "label": "Reduced efficiency (20%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 146
+            },
+            "100": {
+              "label": "Full efficiency (100%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 148
+            }
+          },
+          "confusion_matrix": [
+            [
+              147,
+              0,
+              0
+            ],
+            [
+              0,
+              146,
+              0
+            ],
+            [
+              0,
+              0,
+              148
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 288,
+            "classes_present": [
+              3,
+              20,
+              100
+            ],
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 1,
+            "macro_f1_mean": 0.9829,
+            "macro_f1_std": 0.0177,
+            "accuracy_mean": 0.9822,
+            "note": "Single-component regime caveat: Cooler has only 1 contiguous block per class (2 transitions total), so combined-block CV still shares the same thermal regime."
+          },
+          "top_features": [
+            {
+              "feature": "TS1_delta_mean",
+              "importance": 0.02322,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS4_delta_mean",
+              "importance": 0.02044,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS1_std",
+              "importance": 0.01802,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS1_range",
+              "importance": 0.01617,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS2_std",
+              "importance": 0.01428,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS2_range",
+              "importance": 0.01174,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "PS5_delta_mean",
+              "importance": 0.01172,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "PS6_delta_mean",
+              "importance": 0.0113,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS2_delta_mean",
+              "importance": 0.01009,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "PS1_max",
+              "importance": 0.00993,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "EPS1_range",
+              "importance": 0.00914,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS3_delta_mean",
+              "importance": 0.00882,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "PS1_min",
+              "importance": 0.00879,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS4_second_half_mean",
+              "importance": 0.00873,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS4_q25",
+              "importance": 0.00866,
+              "method": "normalized_abs_coefficient"
+            }
+          ],
+          "model_file": "physical_14_cooler.joblib"
+        },
+        "valve": {
+          "target": "valve",
+          "name": "Valve Condition",
+          "selected_model": "RandomForest",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            73,
+            80,
+            90,
+            100
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9141,
+              "cv_macro_f1_std": 0.0097,
+              "cv_accuracy_mean": 0.9331,
+              "cv_accuracy_std": 0.0086
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9891,
+              "cv_macro_f1_std": 0.0047,
+              "cv_accuracy_mean": 0.9915,
+              "cv_accuracy_std": 0.004
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9819,
+              "cv_macro_f1_std": 0.005,
+              "cv_accuracy_mean": 0.9853,
+              "cv_accuracy_std": 0.0042
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 0.9887,
+            "macro_f1": 0.9863,
+            "weighted_f1": 0.9887,
+            "brier_score": 0.02347,
+            "log_loss": 0.07085
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 0.9864,
+            "macro_f1": 0.9828,
+            "brier_score": 0.0404,
+            "log_loss": 0.12534
+          },
+          "brier_improved_by_calibration": true,
+          "logloss_improved_by_calibration": true,
+          "reliability_bins": [
+            {
+              "bin_low": 0.25,
+              "bin_high": 0.375,
+              "count": 2,
+              "mean_confidence": 0.3501,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "bin_low": 0.375,
+              "bin_high": 0.5,
+              "count": 6,
+              "mean_confidence": 0.4425,
+              "empirical_accuracy": 0.8333
+            },
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 1,
+              "mean_confidence": 0.5072,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 5,
+              "mean_confidence": 0.7045,
+              "empirical_accuracy": 0.8
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 33,
+              "mean_confidence": 0.8302,
+              "empirical_accuracy": 0.9697
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 394,
+              "mean_confidence": 0.9722,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "73": {
+              "label": "Close to total failure (73%)",
+              "precision": 0.9863,
+              "recall": 1.0,
+              "f1": 0.9931,
+              "support": 72
+            },
+            "80": {
+              "label": "Severe lag (80%)",
+              "precision": 0.9726,
+              "recall": 0.9861,
+              "f1": 0.9793,
+              "support": 72
+            },
+            "90": {
+              "label": "Small lag (90%)",
+              "precision": 0.9726,
+              "recall": 0.9861,
+              "f1": 0.9793,
+              "support": 72
+            },
+            "100": {
+              "label": "Optimal switching (100%)",
+              "precision": 1.0,
+              "recall": 0.9867,
+              "f1": 0.9933,
+              "support": 225
+            }
+          },
+          "confusion_matrix": [
+            [
+              72,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              71,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              71,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              222
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 287,
+            "classes_present": [
+              73,
+              80,
+              90,
+              100
+            ],
+            "accuracy": 0.9826,
+            "macro_f1": 0.9825,
+            "weighted_f1": 0.9825
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 36,
+            "macro_f1_mean": 0.8783,
+            "macro_f1_std": 0.0218,
+            "accuracy_mean": 0.9041,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "PS2_skew",
+              "importance": 0.17439,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_delta_mean",
+              "importance": 0.07257,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_std",
+              "importance": 0.05182,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_first_half_mean",
+              "importance": 0.04977,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_delta_mean",
+              "importance": 0.04147,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_delta_mean",
+              "importance": 0.03295,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_first_half_mean",
+              "importance": 0.02967,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_skew",
+              "importance": 0.02618,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_mean",
+              "importance": 0.02299,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_skew",
+              "importance": 0.02253,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "EPS1_delta_mean",
+              "importance": 0.02138,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_std",
+              "importance": 0.01974,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_max",
+              "importance": 0.01921,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_std",
+              "importance": 0.01776,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_mean",
+              "importance": 0.01699,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "physical_14_valve.joblib"
+        },
+        "pump": {
+          "target": "pump",
+          "name": "Internal Pump Leakage",
+          "selected_model": "ExtraTrees",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            0,
+            1,
+            2
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9926,
+              "cv_macro_f1_std": 0.005,
+              "cv_accuracy_mean": 0.9943,
+              "cv_accuracy_std": 0.0036
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9954,
+              "cv_macro_f1_std": 0.0046,
+              "cv_accuracy_mean": 0.9966,
+              "cv_accuracy_std": 0.0033
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9954,
+              "cv_macro_f1_std": 0.0034,
+              "cv_accuracy_mean": 0.9966,
+              "cv_accuracy_std": 0.0021
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "brier_score": 0.00931,
+            "log_loss": 0.03626
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "brier_score": 0.00459,
+            "log_loss": 0.01828
+          },
+          "brier_improved_by_calibration": false,
+          "logloss_improved_by_calibration": false,
+          "reliability_bins": [
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 5,
+              "mean_confidence": 0.5742,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 8,
+              "mean_confidence": 0.7011,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 15,
+              "mean_confidence": 0.8266,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 413,
+              "mean_confidence": 0.9824,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "0": {
+              "label": "No leakage (0)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 244
+            },
+            "1": {
+              "label": "Weak leakage (1)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 99
+            },
+            "2": {
+              "label": "Severe leakage (2)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 98
+            }
+          },
+          "confusion_matrix": [
+            [
+              244,
+              0,
+              0
+            ],
+            [
+              0,
+              99,
+              0
+            ],
+            [
+              0,
+              0,
+              98
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 301,
+            "classes_present": [
+              0,
+              1,
+              2
+            ],
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 12,
+            "macro_f1_mean": 0.9957,
+            "macro_f1_std": 0.0076,
+            "accuracy_mean": 0.9968,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "FS1_median",
+              "importance": 0.07019,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_q75",
+              "importance": 0.068,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_second_half_mean",
+              "importance": 0.06279,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_q25",
+              "importance": 0.05807,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_mean",
+              "importance": 0.05473,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_first_half_mean",
+              "importance": 0.0449,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_std",
+              "importance": 0.024,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_delta_mean",
+              "importance": 0.02145,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_median",
+              "importance": 0.01877,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_q75",
+              "importance": 0.01726,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_max",
+              "importance": 0.01615,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_q75",
+              "importance": 0.016,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_q75",
+              "importance": 0.01563,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_second_half_mean",
+              "importance": 0.01498,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_mean",
+              "importance": 0.01418,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "physical_14_pump.joblib"
+        },
+        "accumulator": {
+          "target": "accumulator",
+          "name": "Hydraulic Accumulator",
+          "selected_model": "RandomForest",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Moderately calibrated",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            90,
+            100,
+            115,
+            130
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.905,
+              "cv_macro_f1_std": 0.018,
+              "cv_accuracy_mean": 0.9218,
+              "cv_accuracy_std": 0.0152
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9852,
+              "cv_macro_f1_std": 0.0074,
+              "cv_accuracy_mean": 0.9875,
+              "cv_accuracy_std": 0.0064
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9847,
+              "cv_macro_f1_std": 0.0046,
+              "cv_accuracy_mean": 0.9875,
+              "cv_accuracy_std": 0.0038
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 0.9705,
+            "macro_f1": 0.9652,
+            "weighted_f1": 0.9704,
+            "brier_score": 0.05176,
+            "log_loss": 0.11297
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 0.9773,
+            "macro_f1": 0.9743,
+            "brier_score": 0.05337,
+            "log_loss": 0.12431
+          },
+          "brier_improved_by_calibration": true,
+          "logloss_improved_by_calibration": true,
+          "reliability_bins": [
+            {
+              "bin_low": 0.25,
+              "bin_high": 0.375,
+              "count": 1,
+              "mean_confidence": 0.3372,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "bin_low": 0.375,
+              "bin_high": 0.5,
+              "count": 7,
+              "mean_confidence": 0.4569,
+              "empirical_accuracy": 0.8571
+            },
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 14,
+              "mean_confidence": 0.5627,
+              "empirical_accuracy": 0.5714
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 19,
+              "mean_confidence": 0.6868,
+              "empirical_accuracy": 0.8421
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 47,
+              "mean_confidence": 0.8194,
+              "empirical_accuracy": 0.9574
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 353,
+              "mean_confidence": 0.9725,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "90": {
+              "label": "Close to total failure (90 bar)",
+              "precision": 0.9875,
+              "recall": 0.9814,
+              "f1": 0.9844,
+              "support": 161
+            },
+            "100": {
+              "label": "Severely reduced pressure (100 bar)",
+              "precision": 0.974,
+              "recall": 0.9375,
+              "f1": 0.9554,
+              "support": 80
+            },
+            "115": {
+              "label": "Slightly reduced pressure (115 bar)",
+              "precision": 0.9375,
+              "recall": 0.9375,
+              "f1": 0.9375,
+              "support": 80
+            },
+            "130": {
+              "label": "Optimal pressure (130 bar)",
+              "precision": 0.9677,
+              "recall": 1.0,
+              "f1": 0.9836,
+              "support": 120
+            }
+          },
+          "confusion_matrix": [
+            [
+              158,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              75,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              75,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              120
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 299,
+            "classes_present": [
+              90,
+              100,
+              115,
+              130
+            ],
+            "accuracy": 0.9833,
+            "macro_f1": 0.9829,
+            "weighted_f1": 0.9833
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 3,
+            "macro_f1_mean": 0.828,
+            "macro_f1_std": 0.1341,
+            "accuracy_mean": 0.8207,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "FS1_skew",
+              "importance": 0.03816,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_skew",
+              "importance": 0.0369,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_q75",
+              "importance": 0.02287,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_q25",
+              "importance": 0.02085,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_first_half_mean",
+              "importance": 0.01966,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_mean",
+              "importance": 0.01889,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_median",
+              "importance": 0.01825,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_second_half_mean",
+              "importance": 0.01818,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS3_std",
+              "importance": 0.01433,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "EPS1_q75",
+              "importance": 0.01409,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "EPS1_median",
+              "importance": 0.01261,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_q75",
+              "importance": 0.0125,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS1_second_half_mean",
+              "importance": 0.01231,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS2_second_half_mean",
+              "importance": 0.01195,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_second_half_mean",
+              "importance": 0.01176,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "physical_14_accumulator.joblib"
+        }
+      }
+    },
+    "all_17": {
+      "label": "17 Sensors (Physical + Virtual)",
+      "description": "Includes the 14 physical sensors plus 3 UCI virtual/derived indicators: CE, CP, SE.",
+      "sensors": [
+        "PS1",
+        "PS2",
+        "PS3",
+        "PS4",
+        "PS5",
+        "PS6",
+        "EPS1",
+        "FS1",
+        "FS2",
+        "TS1",
+        "TS2",
+        "TS3",
+        "TS4",
+        "VS1",
+        "CE",
+        "CP",
+        "SE"
+      ],
+      "n_sensors": 17,
+      "n_features": 204,
+      "targets": {
+        "cooler": {
+          "target": "cooler",
+          "name": "Cooler Condition",
+          "selected_model": "LogisticRegression",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            3,
+            20,
+            100
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9983,
+              "cv_macro_f1_std": 0.0023,
+              "cv_accuracy_mean": 0.9983,
+              "cv_accuracy_std": 0.0023
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9977,
+              "cv_macro_f1_std": 0.0033,
+              "cv_accuracy_mean": 0.9977,
+              "cv_accuracy_std": 0.0033
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9983,
+              "cv_macro_f1_std": 0.0023,
+              "cv_accuracy_mean": 0.9983,
+              "cv_accuracy_std": 0.0023
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "brier_score": 0.00046,
+            "log_loss": 0.01073
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "brier_score": 0.0,
+            "log_loss": 0.00044
+          },
+          "brier_improved_by_calibration": false,
+          "logloss_improved_by_calibration": false,
+          "reliability_bins": [
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 441,
+              "mean_confidence": 0.9894,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "3": {
+              "label": "Close to total failure (3%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 147
+            },
+            "20": {
+              "label": "Reduced efficiency (20%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 146
+            },
+            "100": {
+              "label": "Full efficiency (100%)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 148
+            }
+          },
+          "confusion_matrix": [
+            [
+              147,
+              0,
+              0
+            ],
+            [
+              0,
+              146,
+              0
+            ],
+            [
+              0,
+              0,
+              148
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 288,
+            "classes_present": [
+              3,
+              20,
+              100
+            ],
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 1,
+            "macro_f1_mean": 0.9902,
+            "macro_f1_std": 0.0102,
+            "accuracy_mean": 0.9898,
+            "note": "Single-component regime caveat: Cooler has only 1 contiguous block per class (2 transitions total), so combined-block CV still shares the same thermal regime."
+          },
+          "top_features": [
+            {
+              "feature": "TS1_delta_mean",
+              "importance": 0.01397,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS4_delta_mean",
+              "importance": 0.01155,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_second_half_mean",
+              "importance": 0.01061,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_max",
+              "importance": 0.01053,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_q75",
+              "importance": 0.01046,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS1_std",
+              "importance": 0.01036,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_min",
+              "importance": 0.0103,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_mean",
+              "importance": 0.01027,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_median",
+              "importance": 0.01023,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_q25",
+              "importance": 0.01002,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CP_first_half_mean",
+              "importance": 0.0099,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS2_std",
+              "importance": 0.00977,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS1_range",
+              "importance": 0.00958,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "TS2_range",
+              "importance": 0.00887,
+              "method": "normalized_abs_coefficient"
+            },
+            {
+              "feature": "CE_second_half_mean",
+              "importance": 0.00804,
+              "method": "normalized_abs_coefficient"
+            }
+          ],
+          "model_file": "all_17_cooler.joblib"
+        },
+        "valve": {
+          "target": "valve",
+          "name": "Valve Condition",
+          "selected_model": "RandomForest",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            73,
+            80,
+            90,
+            100
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9332,
+              "cv_macro_f1_std": 0.0112,
+              "cv_accuracy_mean": 0.9467,
+              "cv_accuracy_std": 0.0104
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.9893,
+              "cv_macro_f1_std": 0.0032,
+              "cv_accuracy_mean": 0.9921,
+              "cv_accuracy_std": 0.0033
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.983,
+              "cv_macro_f1_std": 0.0042,
+              "cv_accuracy_mean": 0.9858,
+              "cv_accuracy_std": 0.004
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 0.9887,
+            "macro_f1": 0.9851,
+            "weighted_f1": 0.9887,
+            "brier_score": 0.0241,
+            "log_loss": 0.07206
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 0.9864,
+            "macro_f1": 0.9828,
+            "brier_score": 0.03494,
+            "log_loss": 0.11078
+          },
+          "brier_improved_by_calibration": true,
+          "logloss_improved_by_calibration": true,
+          "reliability_bins": [
+            {
+              "bin_low": 0.25,
+              "bin_high": 0.375,
+              "count": 2,
+              "mean_confidence": 0.3375,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.375,
+              "bin_high": 0.5,
+              "count": 3,
+              "mean_confidence": 0.4405,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 6,
+              "mean_confidence": 0.5757,
+              "empirical_accuracy": 0.8333
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 3,
+              "mean_confidence": 0.6618,
+              "empirical_accuracy": 0.6667
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 32,
+              "mean_confidence": 0.8266,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 395,
+              "mean_confidence": 0.9717,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "73": {
+              "label": "Close to total failure (73%)",
+              "precision": 0.96,
+              "recall": 1.0,
+              "f1": 0.9796,
+              "support": 72
+            },
+            "80": {
+              "label": "Severe lag (80%)",
+              "precision": 1.0,
+              "recall": 0.9861,
+              "f1": 0.993,
+              "support": 72
+            },
+            "90": {
+              "label": "Small lag (90%)",
+              "precision": 0.9722,
+              "recall": 0.9722,
+              "f1": 0.9722,
+              "support": 72
+            },
+            "100": {
+              "label": "Optimal switching (100%)",
+              "precision": 1.0,
+              "recall": 0.9911,
+              "f1": 0.9955,
+              "support": 225
+            }
+          },
+          "confusion_matrix": [
+            [
+              72,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              71,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              70,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              223
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 287,
+            "classes_present": [
+              73,
+              80,
+              90,
+              100
+            ],
+            "accuracy": 0.9826,
+            "macro_f1": 0.9826,
+            "weighted_f1": 0.9826
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 36,
+            "macro_f1_mean": 0.8899,
+            "macro_f1_std": 0.0449,
+            "accuracy_mean": 0.907,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "PS2_skew",
+              "importance": 0.17074,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_delta_mean",
+              "importance": 0.06722,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_skew",
+              "importance": 0.06611,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_delta_mean",
+              "importance": 0.05805,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_first_half_mean",
+              "importance": 0.03683,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_std",
+              "importance": 0.03556,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_first_half_mean",
+              "importance": 0.0311,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_delta_mean",
+              "importance": 0.02869,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_delta_mean",
+              "importance": 0.02648,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_skew",
+              "importance": 0.02454,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS2_mean",
+              "importance": 0.01949,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_first_half_mean",
+              "importance": 0.01701,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_mean",
+              "importance": 0.01651,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_skew",
+              "importance": 0.01552,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "EPS1_delta_mean",
+              "importance": 0.01549,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "all_17_valve.joblib"
+        },
+        "pump": {
+          "target": "pump",
+          "name": "Internal Pump Leakage",
+          "selected_model": "ExtraTrees",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            0,
+            1,
+            2
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.994,
+              "cv_macro_f1_std": 0.004,
+              "cv_accuracy_mean": 0.9955,
+              "cv_accuracy_std": 0.0029
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.996,
+              "cv_macro_f1_std": 0.0028,
+              "cv_accuracy_mean": 0.9972,
+              "cv_accuracy_std": 0.0018
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9969,
+              "cv_macro_f1_std": 0.0032,
+              "cv_accuracy_mean": 0.9977,
+              "cv_accuracy_std": 0.0021
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "brier_score": 0.00985,
+            "log_loss": 0.03593
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "brier_score": 0.00426,
+            "log_loss": 0.01474
+          },
+          "brier_improved_by_calibration": false,
+          "logloss_improved_by_calibration": false,
+          "reliability_bins": [
+            {
+              "bin_low": 0.375,
+              "bin_high": 0.5,
+              "count": 1,
+              "mean_confidence": 0.471,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 4,
+              "mean_confidence": 0.5517,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 6,
+              "mean_confidence": 0.6967,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 21,
+              "mean_confidence": 0.8162,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 409,
+              "mean_confidence": 0.9852,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "0": {
+              "label": "No leakage (0)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 244
+            },
+            "1": {
+              "label": "Weak leakage (1)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 99
+            },
+            "2": {
+              "label": "Severe leakage (2)",
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 98
+            }
+          },
+          "confusion_matrix": [
+            [
+              244,
+              0,
+              0
+            ],
+            [
+              0,
+              99,
+              0
+            ],
+            [
+              0,
+              0,
+              98
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 301,
+            "classes_present": [
+              0,
+              1,
+              2
+            ],
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 12,
+            "macro_f1_mean": 0.9957,
+            "macro_f1_std": 0.0076,
+            "accuracy_mean": 0.9968,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "SE_q75",
+              "importance": 0.06056,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_median",
+              "importance": 0.05524,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_second_half_mean",
+              "importance": 0.05225,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_q75",
+              "importance": 0.04943,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_second_half_mean",
+              "importance": 0.04641,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_q25",
+              "importance": 0.04472,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_median",
+              "importance": 0.04283,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_q25",
+              "importance": 0.04067,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_first_half_mean",
+              "importance": 0.03917,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_mean",
+              "importance": 0.0386,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_mean",
+              "importance": 0.0374,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_std",
+              "importance": 0.03177,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_max",
+              "importance": 0.02233,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_first_half_mean",
+              "importance": 0.01729,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "PS1_q75",
+              "importance": 0.01565,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "all_17_pump.joblib"
+        },
+        "accumulator": {
+          "target": "accumulator",
+          "name": "Hydraulic Accumulator",
+          "selected_model": "ExtraTrees",
+          "calibration_method": "sigmoid (Platt scaling, cv=3)",
+          "calibration_quality": "Well calibrated (very low Brier score)",
+          "n_train": 1764,
+          "n_test": 441,
+          "classes": [
+            90,
+            100,
+            115,
+            130
+          ],
+          "candidate_cv_train_only": {
+            "LogisticRegression": {
+              "cv_macro_f1_mean": 0.9171,
+              "cv_macro_f1_std": 0.0199,
+              "cv_accuracy_mean": 0.9308,
+              "cv_accuracy_std": 0.0185
+            },
+            "RandomForest": {
+              "cv_macro_f1_mean": 0.985,
+              "cv_macro_f1_std": 0.0025,
+              "cv_accuracy_mean": 0.9875,
+              "cv_accuracy_std": 0.0014
+            },
+            "ExtraTrees": {
+              "cv_macro_f1_mean": 0.9928,
+              "cv_macro_f1_std": 0.0052,
+              "cv_accuracy_mean": 0.9943,
+              "cv_accuracy_std": 0.004
+            }
+          },
+          "test_metrics_calibrated": {
+            "accuracy": 0.9887,
+            "macro_f1": 0.987,
+            "weighted_f1": 0.9887,
+            "brier_score": 0.0372,
+            "log_loss": 0.09236
+          },
+          "test_metrics_uncalibrated": {
+            "accuracy": 0.9909,
+            "macro_f1": 0.9901,
+            "brier_score": 0.03619,
+            "log_loss": 0.098
+          },
+          "brier_improved_by_calibration": false,
+          "logloss_improved_by_calibration": true,
+          "reliability_bins": [
+            {
+              "bin_low": 0.375,
+              "bin_high": 0.5,
+              "count": 3,
+              "mean_confidence": 0.4584,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.5,
+              "bin_high": 0.625,
+              "count": 20,
+              "mean_confidence": 0.5682,
+              "empirical_accuracy": 0.85
+            },
+            {
+              "bin_low": 0.625,
+              "bin_high": 0.75,
+              "count": 11,
+              "mean_confidence": 0.6938,
+              "empirical_accuracy": 0.8182
+            },
+            {
+              "bin_low": 0.75,
+              "bin_high": 0.875,
+              "count": 40,
+              "mean_confidence": 0.8192,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "bin_low": 0.875,
+              "bin_high": 1.0,
+              "count": 367,
+              "mean_confidence": 0.9694,
+              "empirical_accuracy": 1.0
+            }
+          ],
+          "per_class": {
+            "90": {
+              "label": "Close to total failure (90 bar)",
+              "precision": 1.0,
+              "recall": 0.9876,
+              "f1": 0.9938,
+              "support": 161
+            },
+            "100": {
+              "label": "Severely reduced pressure (100 bar)",
+              "precision": 0.9875,
+              "recall": 0.9875,
+              "f1": 0.9875,
+              "support": 80
+            },
+            "115": {
+              "label": "Slightly reduced pressure (115 bar)",
+              "precision": 0.975,
+              "recall": 0.975,
+              "f1": 0.975,
+              "support": 80
+            },
+            "130": {
+              "label": "Optimal pressure (130 bar)",
+              "precision": 0.9836,
+              "recall": 1.0,
+              "f1": 0.9917,
+              "support": 120
+            }
+          },
+          "confusion_matrix": [
+            [
+              159,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              79,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              78,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              120
+            ]
+          ],
+          "stable_only_test_metrics": {
+            "n_test_stable": 299,
+            "classes_present": [
+              90,
+              100,
+              115,
+              130
+            ],
+            "accuracy": 0.9933,
+            "macro_f1": 0.9932,
+            "weighted_f1": 0.9933
+          },
+          "group_cv_block_aware": {
+            "method": "StratifiedGroupKFold (5 folds grouped by 194 4-component state blocks)",
+            "valid_folds": 5,
+            "skipped_folds": 0,
+            "single_component_min_blocks_per_class": 3,
+            "macro_f1_mean": 0.8208,
+            "macro_f1_std": 0.1306,
+            "accuracy_mean": 0.8137,
+            "note": "Tests generalization across unseen 4-component operating state blocks."
+          },
+          "top_features": [
+            {
+              "feature": "PS3_skew",
+              "importance": 0.0248,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS1_skew",
+              "importance": 0.0181,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_median",
+              "importance": 0.01584,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_range",
+              "importance": 0.01544,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "SE_max",
+              "importance": 0.01541,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_q75",
+              "importance": 0.0149,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_mean",
+              "importance": 0.01376,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_second_half_mean",
+              "importance": 0.01335,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_q25",
+              "importance": 0.01331,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_first_half_mean",
+              "importance": 0.01318,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS1_second_half_mean",
+              "importance": 0.01154,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS1_q25",
+              "importance": 0.01132,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS3_mean",
+              "importance": 0.01098,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "TS2_max",
+              "importance": 0.01096,
+              "method": "gini_importance"
+            },
+            {
+              "feature": "FS2_min",
+              "importance": 0.01093,
+              "method": "gini_importance"
+            }
+          ],
+          "model_file": "all_17_accumulator.joblib"
+        }
+      }
+    }
+  },
+  "cycles_in_all_test_splits": [
+    161,
+    1251,
+    1282
+  ],
+  "cycles_in_any_test_split_count": 1286
+}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Monitoring Dashboard — Workshop Machine Failure Forecaster{% endblock %}
+
+{% block content %}
+<!-- Cycle Replay Control Bar -->
+<section class="replay-bar">
+  <div class="control-group">
+    <span class="badge badge-measured">Recorded Cycle Replay</span>
+    <button class="btn" id="btnPrev" title="Previous recorded cycle">&larr; Prev</button>
+    <button class="btn btn-primary" id="btnPlay">&#9654; Play Replay</button>
+    <button class="btn" id="btnNext" title="Next recorded cycle">Next &rarr;</button>
+    <label for="cycleInput" style="font-size:12px;color:#475569;font-weight:600;">Cycle #</label>
+    <input type="number" id="cycleInput" min="0" max="{{ n_cycles - 1 }}" value="0" style="width:82px;">
+    <button class="btn" id="btnGo">Load</button>
+  </div>
+  <div class="control-group">
+    <label style="font-size:12px;color:#475569;font-weight:600;">
+      Replay filter:
+      <select id="filterMode">
+        <option value="test_any">Held-Out Test Cycles (Any Component)</option>
+        <option value="test_all">Unseen by ALL 4 Models (n=3)</option>
+        <option value="test_valve">Valve Test Split (n=441)</option>
+        <option value="test_accumulator">Accumulator Test Split (n=441)</option>
+        <option value="all">All Recorded Cycles (0–{{ n_cycles - 1 }})</option>
+      </select>
+    </label>
+    <label style="font-size:12px;color:#475569;font-weight:600;">
+      Speed:
+      <select id="replaySpeed">
+        <option value="2000">2.0 s</option>
+        <option value="1200" selected>1.2 s</option>
+        <option value="600">0.6 s</option>
+      </select>
+    </label>
+    <label style="font-size:12px;color:#334155;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer;">
+      <input type="checkbox" id="toggleGT" checked> Show Validation Labels
+    </label>
+  </div>
+</section>
+
+<!-- Active Cycle Metadata & Data-Quality Warnings -->
+<div class="card" style="margin-top:12px;padding:12px 16px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:16px;" id="activeCycleTitle">Cycle #—</strong>
+      <span class="badge badge-measured" id="badgeOverall">LOADING</span>
+      <span class="badge badge-validation" id="badgeStability">Stability: —</span>
+      <span class="badge badge-physical" id="badgeBlock">Block: —</span>
+    </div>
+    <div style="font-size:12px;color:#475569;" id="activeFeatureSetNote">
+      Model Feature Set: <strong>14 Physical Sensors (Default)</strong>
+    </div>
+  </div>
+  <div id="channelWarnings"></div>
+</div>
+
+<!-- 1. Component Condition Status (MODEL PREDICTIONS) -->
+<div class="section-heading">
+  <h2>Component Condition Status</h2>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <span class="badge badge-prediction">Model Prediction (Calibrated)</span>
+    <span class="badge badge-validation">Validation Only = profile.txt</span>
+  </div>
+</div>
+<section class="grid-4" id="componentGrid">
+  <div class="card">Loading predictions...</div>
+</section>
+
+<!-- 2. Evidence-Based Maintenance Alerts -->
+<div class="section-heading">
+  <h2>Evidence-Based Maintenance Alerts</h2>
+  <span class="badge badge-recommendation">Deterministic Rules &middot; Supported Evidence Only</span>
+</div>
+<section id="alertsContainer" class="card">
+  <div style="color:#64748b;">Evaluating cycle alerts...</div>
+</section>
+
+<!-- 3. Measured 60-Second Intra-Cycle Waveforms -->
+<div class="section-heading">
+  <h2>Intra-Cycle Recorded Waveforms (1 Hz Exact Bin Averages)</h2>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span class="badge badge-measured">Measured — Selected Cycle</span>
+    <span style="font-size:11.5px;color:#64748b;">Dashed line = Training-split optimal mean</span>
+  </div>
+</div>
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Temperature Waveforms (TS1–TS4)</h3>
+        <p class="card-subtitle">Measured °C across the 60-second load cycle</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap"><canvas id="wfTemp"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Pressure Waveforms (PS1 &amp; PS2)</h3>
+        <p class="card-subtitle">Measured bar (100 Hz averaged to 1 Hz bins) vs optimal PS1</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap"><canvas id="wfPressure"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Flow Monitoring (FS1 &amp; FS2)</h3>
+        <p class="card-subtitle">Measured l/min (10 Hz averaged to 1 Hz bins) vs optimal FS1</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap"><canvas id="wfFlow"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Vibration &amp; Motor Power (VS1)</h3>
+        <p class="card-subtitle">Measured mm/s (1 Hz) vs optimal VS1 baseline</p>
+      </div>
+      <span class="badge badge-measured">Measured</span>
+    </div>
+    <div class="chart-wrap"><canvas id="wfVib"></canvas></div>
+  </div>
+</section>
+
+<!-- 4. Physical Sensor Readouts -->
+<div class="section-heading">
+  <h2>Measured Physical Sensor Readings (14 Hardware Channels)</h2>
+  <span class="badge badge-physical">Used by Deployed Models</span>
+</div>
+<section class="sensor-grid" id="physicalSensorGrid"></section>
+
+<!-- 5. Virtual/Derived Indicators -->
+<div class="section-heading">
+  <h2>Virtual / Derived UCI Indicators (3 Channels)</h2>
+  <span class="badge badge-virtual">Excluded from Default Deployment Models</span>
+</div>
+<section class="sensor-grid" id="virtualSensorGrid"></section>
+
+<div class="notice notice-info" style="margin-top:18px;">
+  <strong>Data Honesty &amp; Scope Notice:</strong>
+  All sensor figures are exact recorded measurements from the ZeMA hydraulic test rig dataset.
+  Probabilities shown above come from <code>CalibratedClassifierCV</code> (Platt sigmoid scaling) fitted strictly on the training split, with actual held-out test Brier scores displayed on each card.
+  This system assesses <em>current cycle component condition</em> — it does not predict future breakdown dates, Remaining Useful Life (RUL), or historical repair logs.
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
